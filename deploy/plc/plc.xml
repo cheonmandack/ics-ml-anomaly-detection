@@ -1,0 +1,294 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:ns1="http://www.plcopen.org/xml/tc6.xsd">
+  <fileHeader companyName="Unknown" productName="Unnamed" productVersion="1" creationDateTime="2025-08-04T14:29:25"/>
+  <contentHeader name="Unnamed" modificationDateTime="2025-08-04T14:36:40">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="10" y="10"/>
+      </fbd>
+      <ld>
+        <scaling x="10" y="10"/>
+      </ld>
+      <sfc>
+        <scaling x="10" y="10"/>
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="program0" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="controller0">
+              <type>
+                <derived name="controller"/>
+              </type>
+            </variable>
+          </localVars>
+          <localVars>
+            <variable name="Input" address="%IX0.0">
+              <type>
+                <BOOL/>
+              </type>
+              <initialValue>
+                <simpleValue value="False"/>
+              </initialValue>
+            </variable>
+            <variable name="result" address="%QW0">
+              <type>
+                <INT/>
+              </type>
+              <initialValue>
+                <simpleValue value="0"/>
+              </initialValue>
+            </variable>
+          </localVars>
+          <localVars>
+            <variable name="const_100">
+              <type>
+                <INT/>
+              </type>
+              <initialValue>
+                <simpleValue value="100"/>
+              </initialValue>
+            </variable>
+            <variable name="const_0">
+              <type>
+                <INT/>
+              </type>
+              <initialValue>
+                <simpleValue value="0"/>
+              </initialValue>
+            </variable>
+          </localVars>
+          <localVars>
+            <variable name="valve" address="%QX0.0">
+              <type>
+                <BOOL/>
+              </type>
+              <initialValue>
+                <simpleValue value="False"/>
+              </initialValue>
+            </variable>
+          </localVars>
+        </interface>
+        <body>
+          <FBD>
+            <block localId="1" typeName="controller" instanceName="controller0" executionOrderId="0" width="120" height="120">
+              <position x="200" y="100"/>
+              <inputVariables>
+                <variable formalParameter="switch">
+                  <connectionPointIn>
+                    <relPosition x="0" y="30"/>
+                    <connection refLocalId="2">
+                      <position x="200" y="130"/>
+                      <position x="150" y="130"/>
+                      <position x="150" y="110"/>
+                      <position x="100" y="110"/>
+                    </connection>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="counter">
+                  <connectionPointIn>
+                    <relPosition x="0" y="50"/>
+                    <connection refLocalId="3">
+                      <position x="200" y="150"/>
+                      <position x="160" y="150"/>
+                      <position x="160" y="170"/>
+                      <position x="110" y="170"/>
+                    </connection>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="flag">
+                  <connectionPointIn>
+                    <relPosition x="0" y="70"/>
+                    <connection refLocalId="4">
+                      <position x="200" y="170"/>
+                      <position x="180" y="170"/>
+                      <position x="180" y="220"/>
+                      <position x="90" y="220"/>
+                    </connection>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="max_val">
+                  <connectionPointIn>
+                    <relPosition x="0" y="90"/>
+                    <connection refLocalId="5">
+                      <position x="200" y="190"/>
+                      <position x="165" y="190"/>
+                      <position x="165" y="260"/>
+                      <position x="130" y="260"/>
+                    </connection>
+                  </connectionPointIn>
+                </variable>
+                <variable formalParameter="min_val">
+                  <connectionPointIn>
+                    <relPosition x="0" y="110"/>
+                    <connection refLocalId="6">
+                      <position x="200" y="210"/>
+                      <position x="160" y="210"/>
+                      <position x="160" y="310"/>
+                      <position x="120" y="310"/>
+                    </connection>
+                  </connectionPointIn>
+                </variable>
+              </inputVariables>
+              <inOutVariables/>
+              <outputVariables>
+                <variable formalParameter="result">
+                  <connectionPointOut>
+                    <relPosition x="120" y="30"/>
+                  </connectionPointOut>
+                </variable>
+                <variable formalParameter="flag">
+                  <connectionPointOut>
+                    <relPosition x="120" y="50"/>
+                  </connectionPointOut>
+                </variable>
+              </outputVariables>
+            </block>
+            <inVariable localId="2" executionOrderId="0" width="50" height="30" negated="false">
+              <position x="50" y="90"/>
+              <connectionPointOut>
+                <relPosition x="50" y="20"/>
+              </connectionPointOut>
+              <expression>Input</expression>
+            </inVariable>
+            <inVariable localId="3" executionOrderId="0" width="60" height="30" negated="false">
+              <position x="50" y="150"/>
+              <connectionPointOut>
+                <relPosition x="60" y="20"/>
+              </connectionPointOut>
+              <expression>result</expression>
+            </inVariable>
+            <inVariable localId="4" executionOrderId="0" width="50" height="30" negated="false">
+              <position x="40" y="200"/>
+              <connectionPointOut>
+                <relPosition x="50" y="20"/>
+              </connectionPointOut>
+              <expression>valve</expression>
+            </inVariable>
+            <inVariable localId="5" executionOrderId="0" width="90" height="30" negated="false">
+              <position x="40" y="240"/>
+              <connectionPointOut>
+                <relPosition x="90" y="20"/>
+              </connectionPointOut>
+              <expression>const_100</expression>
+            </inVariable>
+            <inVariable localId="6" executionOrderId="0" width="70" height="30" negated="false">
+              <position x="50" y="290"/>
+              <connectionPointOut>
+                <relPosition x="70" y="20"/>
+              </connectionPointOut>
+              <expression>const_0</expression>
+            </inVariable>
+            <outVariable localId="7" executionOrderId="0" width="60" height="30" negated="false">
+              <position x="400" y="100"/>
+              <connectionPointIn>
+                <relPosition x="0" y="20"/>
+                <connection refLocalId="1" formalParameter="result">
+                  <position x="400" y="120"/>
+                  <position x="360" y="120"/>
+                  <position x="360" y="130"/>
+                  <position x="320" y="130"/>
+                </connection>
+              </connectionPointIn>
+              <expression>result</expression>
+            </outVariable>
+            <outVariable localId="8" executionOrderId="0" width="50" height="30" negated="false">
+              <position x="400" y="170"/>
+              <connectionPointIn>
+                <relPosition x="0" y="20"/>
+                <connection refLocalId="1" formalParameter="flag">
+                  <position x="400" y="190"/>
+                  <position x="360" y="190"/>
+                  <position x="360" y="150"/>
+                  <position x="320" y="150"/>
+                </connection>
+              </connectionPointIn>
+              <expression>valve</expression>
+            </outVariable>
+          </FBD>
+        </body>
+      </pou>
+      <pou name="controller" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="switch">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+            <variable name="counter">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="result">
+              <type>
+                <INT/>
+              </type>
+              <initialValue>
+                <simpleValue value="0"/>
+              </initialValue>
+            </variable>
+          </outputVars>
+          <inOutVars>
+            <variable name="flag">
+              <type>
+                <BOOL/>
+              </type>
+            </variable>
+          </inOutVars>
+          <inputVars>
+            <variable name="max_val">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+            <variable name="min_val">
+              <type>
+                <INT/>
+              </type>
+            </variable>
+          </inputVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml:p><![CDATA[if switch = TRUE THEN
+  if flag = FALSE THEN
+    if counter < max_val THEN
+      counter := counter + 1;
+    ELSE
+      flag := TRUE;
+    END_IF;
+  ELSE
+    if counter > min_val THEN
+      counter := counter - 1;
+    ELSE
+      flag := FALSE;
+    END_IF;
+  END_IF;
+END_IF;
+
+result := counter;]]></xhtml:p>
+          </ST>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations>
+      <configuration name="Config0">
+        <resource name="Res0">
+          <task name="task0" priority="0" interval="T#20ms">
+            <pouInstance name="instance0" typeName="program0"/>
+          </task>
+        </resource>
+      </configuration>
+    </configurations>
+  </instances>
+</project>

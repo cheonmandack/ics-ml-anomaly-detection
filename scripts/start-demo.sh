@@ -17,6 +17,7 @@ OT_IFACE="${OT_IFACE:-}"
 PCAP_IFACE="${PCAP_IFACE:-}"
 ES_URL="${ES_URL:-http://127.0.0.1:9200}"
 export ES_URL
+export SIEM_START_UTC
 # An optional legacy second-stage Snort-alert ML analyzer.
 ENABLE_SNORT_ML="${ENABLE_SNORT_ML:-1}"
 
@@ -92,6 +93,8 @@ start_demo() {
     [[ -n "$OT_IFACE" ]] || fail 'OT_IFACE must be set in .env'
     [[ -n "$PCAP_IFACE" ]] || fail 'PCAP_IFACE must be set in .env'
     command -v "$PYTHON" >/dev/null || fail "Python not found: $PYTHON"
+    command -v tshark >/dev/null || fail 'tshark not found'
+    command -v tcpdump >/dev/null || fail 'tcpdump not found'
     command -v curl >/dev/null || fail 'curl not found'
     command -v setsid >/dev/null || fail 'setsid not found'
     curl -fsS --max-time 3 "$ES_URL" >/dev/null || fail "Elasticsearch not reachable: $ES_URL"

@@ -1,10 +1,11 @@
 import os
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import joblib
 import argparse
 import time
-from datetime import datetime, timedelta
+from datetime import timezone, datetime, timedelta
 from elasticsearch import Elasticsearch
 # from elasticsearch_dsl import Search
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
@@ -152,7 +153,12 @@ def transform_to_dataset(logs, do_save=False):
     data_rec = []
     data = []
     for log in logs:
-        if '_grokparsefailure' not in log['tags']:
+        if '_grokparsefailure' not in log.get('tags', []):
+            if not all(log.get(key) is not None for key in ('@timestamp', 'src_ip', 'dest_ip', 'protocol', 'ttl', 'tos', 'priority', 'iplen', 'dgmlen', 'sid', 'gid')):
+                print('[!] Skipping incomplete Snort event')
+                continue
+            if log.get('cls') not in classifications:
+                log = {**log, 'cls': 'Unknown Traffic'}
 
             if ':' in log.get('src_ip', '') or ':' in log.get('dest_ip', ''):
                 continue
@@ -161,7 +167,6 @@ def transform_to_dataset(logs, do_save=False):
             protocol = protocols['UNK'] if protocols.get(log['protocol']) is None else protocols.get(log['protocol'])
             ttl = log['ttl']
             src_ip = log['src_ip'].split('.')
-            print(log['src_ip'], log['src_ip'].split('.'))
             src_ip0 = int(src_ip[0])
             src_ip1 = int(src_ip[1])
             src_ip2 = int(src_ip[2])
@@ -288,15 +293,36 @@ def load_detector():
     clf = joblib.load(os.path.join(os.path.dirname(__file__), "detector.pkl"))
     return clf
 
+def load_checkpoint():
+    path = Path('lasttime')
+    if path.exists():
+        value = path.read_text().strip()
+    else:
+        value = os.getenv('SIEM_START_UTC') or datetime.now(timezone.utc).isoformat()
+    start = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if start.tzinfo is None:
+        raise ValueError('Checkpoint must include a timezone')
+    return start.astimezone(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+
+
+def save_checkpoint(value):
+    path = Path('lasttime')
+    temp = path.with_suffix('.tmp')
+    temp.write_text(value)
+    temp.replace(path)
+
+
 def detect_anomaly(es):
     clf = load_detector()
+    start_time = load_checkpoint()
+    save_checkpoint(start_time)
 
-    with open('lasttime', 'r') as f:
-        start_time = f.readline().strip('')
+    while not es.indices.exists(index='snort-logs-*'):
+        print('[*] Waiting for source index')
+        time.sleep(2)
 
     while True:
-        now = datetime.utcnow()
-        # now = datetime(year=2024, month=10, day=31, hour=20, minute=57, second=0) -
+        now = datetime.utcnow() - timedelta(seconds=5)
         cur_time = now.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
         print(start_time, cur_time)
 
@@ -305,15 +331,13 @@ def detect_anomaly(es):
             time.sleep(1)
             continue
 
-        with open('lasttime', 'w') as f:
-            f.write(cur_time)
-
         data_rec, data = transform_to_dataset(logs)
 
         data_p = preprocess(data_rec)
         # res = pd.DataFrame(clf.predict(data_p), columns=['pred'])['pred'].map({-1: 'anomaly', 1: 'normal'})
         if data_p.empty:
             print('[!] No valid data to detect anomalies')
+            save_checkpoint(cur_time)
             start_time = cur_time
             time.sleep(1)
             continue
@@ -326,6 +350,7 @@ def detect_anomaly(es):
         for record in data:
             es.index(index='anomaly-snort', body=record)
 
+        save_checkpoint(cur_time)
         start_time = cur_time
         time.sleep(1)
 
@@ -345,8 +370,7 @@ def main():
         # now = datetime(year=2025, month=8, day=4, hour=19, minute=15, second=0) - timedelta(hours=9)
         timestamp = now.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
-        with open('lasttime', 'w') as f:
-            f.write(timestamp)
+        save_checkpoint(timestamp)
 
         logs = fetch_logs_for_train(es, timestamp)
         transform_to_dataset(logs, True)

@@ -1,0 +1,7 @@
+Flask==2.3.3
+Flask-Login==0.6.2
+Werkzeug==2.3.7
+pyserial==3.5
+pymodbus==2.5.3
+numpy==2.2.6
+pandas==2.3.1

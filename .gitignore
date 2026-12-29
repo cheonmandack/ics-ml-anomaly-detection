@@ -25,3 +25,7 @@ data/raw/
 *.tmp
 .ipynb_checkpoints/
 !/training/modbus/data/*.log
+lasttime
+lasttime-plc
+src/plc/data-plc.csv
+src/snort/data.csv

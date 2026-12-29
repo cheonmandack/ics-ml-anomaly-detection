@@ -1,0 +1,20 @@
+# $Id: local.rules,v 1.11 2004/07/23 20:15:44 bmc Exp $
+# ----------------
+# LOCAL RULES
+# ----------------
+# This file intentionally does not come with signatures.  Put your local
+# additions here.
+
+alert icmp any any -> any any (msg:"ICMP flood detected"; itype:8; detection_filter:track by_src, count 5, seconds 10; classtype:denial-of-service; sid:100007; rev:1;)
+
+# OT Modbus TCP write request detection
+
+alert tcp @SCADA_IP@ any -> @PLC_IP@ 502 (msg:"OT Modbus Write Single Coil"; flow:established,to_server; modbus_func:5; classtype:attempted-admin; sid:1001001; rev:1;)
+
+alert tcp @SCADA_IP@ any -> @PLC_IP@ 502 (msg:"OT Modbus Write Single Register"; flow:established,to_server; modbus_func:6; classtype:attempted-admin; sid:1001002; rev:1;)
+
+alert tcp @SCADA_IP@ any -> @PLC_IP@ 502 (msg:"OT Modbus Write Multiple Coils"; flow:established,to_server; modbus_func:15; classtype:attempted-admin; sid:1001003; rev:1;)
+
+alert tcp @SCADA_IP@ any -> @PLC_IP@ 502 (msg:"OT Modbus Write Multiple Registers"; flow:established,to_server; modbus_func:16; classtype:attempted-admin; sid:1001004; rev:1;)
+alert tcp !@SCADA_IP@ any -> @PLC_IP@ 502 (msg:"OT Unauthorized Modbus Connection Attempt"; flags:S; classtype:attempted-recon; sid:1002001; rev:1;)
+alert tcp @SCADA_IP@ any -> @PLC_IP@ 502 (msg:"OT Modbus High Request Rate"; flow:established,to_server; dsize:>0; detection_filter:track by_src,count 30,seconds 5; priority:2; sid:1002002; rev:1;)

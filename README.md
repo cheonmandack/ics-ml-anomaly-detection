@@ -250,3 +250,7 @@ bash scripts/start-demo.sh status
 전체 시스템을 실행하려면 OpenPLC, Snort, Elasticsearch 및 관련 로그 수집 서비스가 별도로 준비되어 있어야 합니다.
 
 현재 저장소는 연구용 코드와 학습 모델을 정리한 형태이며, 새로운 환경에서의 전체 시스템 재현 및 통합 실행은 추가 검증이 필요합니다.
+
+## SCADA / PLC 재설치
+
+[재설치 가이드](deploy/README.md)에서 물탱크 제어 프로그램, PSM, Snort·Filebeat·Logstash 설정과 최초 실행 절차를 확인하세요.

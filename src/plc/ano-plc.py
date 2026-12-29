@@ -1,9 +1,10 @@
 import os
+from pathlib import Path
 import time
 import argparse
 import joblib
 import pandas as pd
-from datetime import datetime
+from datetime import timezone, datetime
 from elasticsearch import Elasticsearch
 from sklearn.ensemble import IsolationForest
 
@@ -110,14 +111,36 @@ def load_detector():
     clf = joblib.load(os.path.join(os.path.dirname(__file__), "detector-plc.pkl"))
     return clf
 
+def load_checkpoint():
+    path = Path('lasttime-plc')
+    if path.exists():
+        value = path.read_text().strip()
+    else:
+        value = os.getenv('SIEM_START_UTC') or datetime.now(timezone.utc).isoformat()
+    start = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if start.tzinfo is None:
+        raise ValueError('Checkpoint must include a timezone')
+    return start.astimezone(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+
+
+def save_checkpoint(value):
+    path = Path('lasttime-plc')
+    temp = path.with_suffix('.tmp')
+    temp.write_text(value)
+    temp.replace(path)
+
+
 def detect_anomaly(es):
     from datetime import timedelta
     import hashlib
 
     clf = load_detector()
+    start_time = load_checkpoint()
+    save_checkpoint(start_time)
 
-    with open('lasttime-plc', 'r') as f:
-        start_time = f.read().strip()
+    while not es.indices.exists(index='plc3-data'):
+        print('[*] Waiting for source index')
+        time.sleep(2)
 
     while True:
         cutoff = datetime.utcnow() - timedelta(seconds=5)
@@ -176,8 +199,7 @@ def detect_anomaly(es):
         )
 
         if latest > start_time:
-            with open('lasttime-plc', 'w') as f:
-                f.write(latest)
+            save_checkpoint(latest)
             start_time = latest
 
         print(f'{len(records)} records checked')
@@ -196,8 +218,7 @@ def main():
         now = datetime.utcnow()
         timestamp = now.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
-        with open('lasttime-plc', 'w') as f:
-            f.write(timestamp)
+        save_checkpoint(timestamp)
 
         logs = fetch_data(es, timestamp)
         data_rec, data = transform_to_dataset(logs)
