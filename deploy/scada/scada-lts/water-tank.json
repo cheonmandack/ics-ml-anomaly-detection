@@ -1,0 +1,140 @@
+{
+  "dataSources": [
+    {
+      "type": "MODBUS_IP",
+      "xid": "DS_459003",
+      "name": "example3-modbus",
+      "enabled": true,
+      "host": "192.0.2.10",
+      "port": 502,
+      "transportType": "TCP_KEEP_ALIVE",
+      "updatePeriodType": "SECONDS",
+      "updatePeriods": 5,
+      "quantize": false,
+      "timeout": 500,
+      "retries": 2,
+      "contiguousBatches": false,
+      "createSlaveMonitorPoints": false,
+      "createSocketMonitorPoint": false,
+      "encapsulated": false,
+      "maxReadBitCount": 2000,
+      "maxReadRegisterCount": 125,
+      "maxWriteRegisterCount": 120
+    }
+  ],
+  "dataPoints": [
+    {
+      "name": "INPUT",
+      "xid": "DP_035718",
+      "dataSourceXid": "DS_459003",
+      "enabled": true,
+      "loggingType": "ON_CHANGE",
+      "pointLocator": {
+        "range": "INPUT_STATUS",
+        "modbusDataType": "BINARY",
+        "slaveId": 1,
+        "offset": 0,
+        "bit": 0,
+        "registerCount": 1,
+        "charset": "ASCII",
+        "settableOverride": false,
+        "slaveMonitor": false,
+        "socketMonitor": false,
+        "multiplier": 1,
+        "additive": 0
+      }
+    },
+    {
+      "name": "RESULT",
+      "xid": "DP_146303",
+      "dataSourceXid": "DS_459003",
+      "enabled": true,
+      "loggingType": "ON_CHANGE",
+      "pointLocator": {
+        "range": "HOLDING_REGISTER",
+        "modbusDataType": "TWO_BYTE_INT_SIGNED",
+        "slaveId": 1,
+        "offset": 0,
+        "bit": 0,
+        "registerCount": 1,
+        "charset": "ASCII",
+        "settableOverride": false,
+        "slaveMonitor": false,
+        "socketMonitor": false,
+        "multiplier": 1,
+        "additive": 0
+      }
+    },
+    {
+      "name": "VALVE",
+      "xid": "DP_825984",
+      "dataSourceXid": "DS_459003",
+      "enabled": true,
+      "loggingType": "ON_CHANGE",
+      "pointLocator": {
+        "range": "COIL_STATUS",
+        "modbusDataType": "BINARY",
+        "slaveId": 1,
+        "offset": 0,
+        "bit": 0,
+        "registerCount": 1,
+        "charset": "ASCII",
+        "settableOverride": false,
+        "slaveMonitor": false,
+        "socketMonitor": false,
+        "multiplier": 1,
+        "additive": 0
+      }
+    }
+  ],
+  "graphicalViews": [
+    {
+      "xid": "GV_199368",
+      "name": "example3-modbus",
+      "user": "admin",
+      "anonymousAccess": "NONE",
+      "sharingUsers": [],
+      "viewComponents": [
+        {
+          "type": "BINARY_GRAPHIC",
+          "index": 1,
+          "x": 88,
+          "y": 94,
+          "z": 2,
+          "dataPointXid": "DP_035718",
+          "displayText": true,
+          "displayControls": false,
+          "imageSet": "Valvula-on-off",
+          "zeroImage": 0,
+          "oneImage": 1
+        },
+        {
+          "type": "BINARY_GRAPHIC",
+          "index": 2,
+          "x": 305,
+          "y": 90,
+          "z": 2,
+          "dataPointXid": "DP_825984",
+          "displayText": true,
+          "displayControls": false,
+          "imageSet": "Valvula-on-off",
+          "zeroImage": 0,
+          "oneImage": 1
+        },
+        {
+          "type": "ANALOG_GRAPHIC",
+          "index": 3,
+          "x": 182,
+          "y": 70,
+          "z": 2,
+          "dataPointXid": "DP_146303",
+          "displayText": true,
+          "displayControls": false,
+          "imageSet": "Tank",
+          "min": 0,
+          "max": 100
+        }
+      ]
+    }
+  ]
+}

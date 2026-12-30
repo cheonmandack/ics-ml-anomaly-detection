@@ -44,4 +44,17 @@ SCADA VM의 Kibana 7.17.29에서 복구한 [저장 객체](scada/kibana.ndjson)�
 
 현재 실행 스크립트에 맞춰 Modbus와 네트워크 데이터 뷰를 각각 v5와 v2 인덱스로 연결했다. 기존 실습 IP가 고정된 Snort 경고 추이와 네트워크 유입 이상탐지 패널은 IP 필드가 있는 모든 이벤트를 집계한다. 특정 호스트만 보려면 해당 패널의 Lens 필터에서 주소를 지정한다.
 
-Scada-LTS 웹 화면과 MySQL DB, Elasticsearch 실험 이력, 계정과 실제 .env는 별도로 비공개 백업한다.
+## Scada-LTS 물탱크 화면
+
+SCADA VM의 Scada-LTS 2.7.8.1에서 확인한 `example3-modbus` 화면을 [가져오기용 JSON](scada/scada-lts/water-tank.json)으로 재구성했다. 기존 MySQL에서 읽은 화면 배치, 데이터 포인트와 Modbus 설정을 사용했다. Scada-LTS와 MySQL은 별도로 설치하고 기본 그래픽 세트 `Tank`, `Valvula-on-off`가 있는지 확인한다.
+
+1. 저장소 루트에서 아래 예시의 주소와 사용자 이름을 실제 PLC IPv4 주소와 기존 Scada-LTS 계정으로 바꿔 실행한다.
+
+   ```bash
+   python3 deploy/scada/scada-lts/render.py 10.0.0.2 operator > /tmp/water-tank.json
+   ```
+
+2. Scada-LTS의 **Import/Export**에서 생성한 JSON 내용을 붙여넣고 가져온다. 기존 항목과 XID가 같으면 갱신될 수 있으니 기존 구성은 먼저 내보낸다.
+3. **Data Sources**에서 `example3-modbus`의 연결 상태를 확인하고 **Graphical Views**에서 같은 이름의 화면을 연다. OpenPLC가 RUN 상태라면 왼쪽 INPUT, 가운데 RESULT(수위 0~100), 오른쪽 VALVE가 표시된다. Modbus TCP 502, 슬레이브 1, 각 주소의 오프셋 0을 사용한다.
+
+JSON 생성과 포인트 연결은 확인했지만 실제 Scada-LTS에서 가져오기와 표시를 검증하지는 않았다. MySQL DB, Elasticsearch 실험 이력, 계정과 실제 .env는 별도로 비공개 백업한다.
