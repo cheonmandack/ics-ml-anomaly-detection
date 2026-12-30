@@ -155,6 +155,8 @@ Snort 경고 로그는 Filebeat와 Logstash를 이용하여 수집·정규화하
 
 Kibana를 이용하여 네트워크 보안 이벤트와 공정 데이터의 이상탐지 결과를 통합 조회할 수 있도록 대시보드를 구성했습니다.
 
+[대시보드 가져오기](deploy/README.md#kibana-대시보드) · [Kibana 저장 객체](deploy/scada/kibana.ndjson)
+
 주요 모니터링 항목은 다음과 같습니다.
 
 - 조회 기간 내 이상탐지 건수

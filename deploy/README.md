@@ -32,6 +32,16 @@ cp .env.example .env
 3. .env의 PLC_IP, SCADA_IP, OT_IFACE, PCAP_IFACE를 실제 주소 및 장치명으로 바꾼다. SCADA_IP는 OT_IFACE의 IPv4 주소다. PCAP_IFACE는 네트워크 분석용 인터페이스로, 해당 인터페이스에 IPv4 주소 하나가 있어야 한다. 두 호스트의 시간을 동기화한다.
 4. `sudo bash deploy/scada/install.sh`로 설정을 검사하고 적용한다. 기존 설정은 .siem-backup으로 보존한다. 설치되지 않은 선택 규칙은 목록을 출력하고 제외한다. 기존 VM과 동일한 경고가 필요하면 누락된 규칙도 확보한다. 별도의 Logstash 파이프라인이 있다면 중복 입력을 확인한다.
 5. 일반 사용자로 `bash scripts/start-demo.sh start`를 실행하고 `bash scripts/start-demo.sh status` 및 demo-run 로그를 확인한다. 종료는 `bash scripts/start-demo.sh stop`이다. 시작 시각 파일이 없으면 현재 UTC 시각부터 처리한다. 과거 기록을 읽으려면 첫 실행 전에 SIEM_START_UTC를 설정한다. 기존 체크포인트가 우선한다. 분류가 없거나 목록에 없는 Snort 경고는 Unknown Traffic으로 처리하며 불완전한 레코드는 건너뛴다.
-6. Kibana에서 plc3-data, snort-logs-*, anomaly-plc3, anomaly-snort, network-ml-anomaly-v2, anomaly-modbus-v5를 확인한다. 실제 경고 및 트래픽이 있어야 해당 결과가 생성된다. 기존 대시보드와 이력은 별도 내보내기 또는 스냅샷이 필요하다.
+6. 아래 절차에 따라 Kibana 대시보드를 가져온다.
 
-SCADA의 Scada-LTS 웹 화면과 MySQL DB, 기존 Kibana 저장 객체, 실험 데이터, 계정과 실제 .env는 이 설치에 포함하지 않는다. 기존 VM에서 사용한 실험 기록과 화면을 보존하려면 비공개로 별도 백업한다.
+## Kibana 대시보드
+
+SCADA VM의 Kibana 7.17.29에서 복구한 [저장 객체](scada/kibana.ndjson)에는 대시보드 3개, 데이터 뷰 7개, 저장된 검색 5개, Lens 5개, 시각화 2개가 포함된다.
+
+1. Kibana의 **Stack Management → Saved Objects → Import**에서 `deploy/scada/kibana.ndjson`을 선택한다. 기존 환경에 같은 ID가 있으면 덮어쓰기 전에 별도로 내보낸다.
+2. **Dashboard**에서 `PLC Monitoring`, `scada`, `scada_복사본`을 연다. 데이터가 수집된 시간대를 선택한다.
+3. 빈 패널이 있으면 Discover에서 `plc3-data`, `snort-logs-*`, `anomaly-plc3`, `anomaly-snort`, `network-ml-anomaly-v2`, `anomaly-modbus-v5`의 문서를 확인한다. 실제 경고와 트래픽이 있어야 해당 결과가 생성된다.
+
+현재 실행 스크립트에 맞춰 Modbus와 네트워크 데이터 뷰를 각각 v5와 v2 인덱스로 연결했다. 기존 실습 IP가 고정된 Snort 경고 추이와 네트워크 유입 이상탐지 패널은 IP 필드가 있는 모든 이벤트를 집계한다. 특정 호스트만 보려면 해당 패널의 Lens 필터에서 주소를 지정한다.
+
+Scada-LTS 웹 화면과 MySQL DB, Elasticsearch 실험 이력, 계정과 실제 .env는 별도로 비공개 백업한다.
