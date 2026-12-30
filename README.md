@@ -251,6 +251,6 @@ bash scripts/start-demo.sh status
 
 현재 저장소는 연구용 코드와 학습 모델을 정리한 형태이며, 새로운 환경에서의 전체 시스템 재현 및 통합 실행은 추가 검증이 필요합니다.
 
-## SCADA / PLC 재설치
+## SCADA / PLC 설치
 
-[재설치 가이드](deploy/README.md)에서 물탱크 제어 프로그램, PSM, Snort·Filebeat·Logstash 설정과 최초 실행 절차를 확인하세요.
+[설치 가이드](deploy/README.md)에서 물탱크 제어 프로그램, PSM, Snort·Filebeat·Logstash 설정과 최초 실행 절차를 확인하세요.
